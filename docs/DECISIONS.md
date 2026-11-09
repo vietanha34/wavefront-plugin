@@ -198,3 +198,33 @@ Tài liệu này thay `OPEN-QUESTIONS.md` cũ.
 riêng một dự án (dọn nhãn thiếu, backfill, sửa tiêu đề quá dài). Nửa sau không thuộc một
 plugin phát hành được, nên đọc như rác và đã bị xoá. Nửa đầu là **lý do** của các luật đang
 có trong code, nên giữ lại ở đây dưới dạng ADR.
+
+## D-17 · Phạm vi quét là một nhãn ở tầng task, không phải một trục cấu hình mới — 09/11/2026
+
+`tracker.scope` là **một** scalar dạng `<nhóm>/<giá trị>`. Nhãn phạm vi bắt buộc ở tầng
+`task`, cấm ở `epic` và `subtask`. Thiếu nhãn = không instance nào lấy; lệch nhãn = dừng,
+không sửa.
+
+**Thay cho:** ba phương án khác đã cân:
+
+| Phương án | Vì sao không chọn |
+|---|---|
+| một team/board mỗi repo | đúng về cấu trúc và **vẫn là cách rẻ nhất** — `tracker.team` đã lọc, `tracker.scope` để trống. Nhưng nó không giải được trường hợp thật: một hợp đồng, một board, nhiều repo, người muốn thấy tiến độ ở một chỗ |
+| saved view của tracker | lọc nhiều nhãn phía server được, nhưng điều kiện quét rời khỏi repo — sửa view là sửa luật mà không có commit nào |
+| nhãn phạm vi ở cả ba tầng | epic trải nhiều repo là chuyện thường, nên nhãn ở epic sẽ sai ngay lần thứ hai. Sub-task thì thừa hưởng được, mà mỗi nhãn gắn thêm là một lần `set_labels` có thể xoá nhãn khác |
+
+**Vì sao scalar, không phải khối:** chỉ cần trả lời **một** câu — "repo này là cái nào trên
+board". Tiền tố nhóm suy ra bằng một lần cắt `/`, nên khai `group:` riêng là hai nguồn sự
+thật cho cùng một thông tin. Cần điều kiện phức tạp hơn một nhãn thì đó là saved view, và
+phải ghi DECISION.
+
+**Vì sao `task`, không phải `epic`:** repo được quyết ở **đơn vị giao việc**, cùng chỗ với
+spec và closed file list — giống D-01. Epic chỉ là nhóm chức năng.
+
+**Vì sao im lặng là không:** cùng lý do với `gate/*` (D-08). Một task thiếu nhãn phạm vi mà
+được một instance nào đó "nhận hộ" là hỏng im lặng — worker sửa file ở repo sai và chỉ phát
+hiện lúc gate. Thiếu nhãn thì đứng yên và hiện ra ở `/wavefront:audit` mức *chảy máu*.
+
+**Hai chốt, không phải một:** lọc lúc quét có thể đúng mà nhãn vẫn sai (người dán sai từ
+đầu). Nên có chốt thứ hai ngay sau `In Progress`: mọi đường dẫn trong "Đầu vào đã có" phải
+tồn tại trong repo này. Chốt một bắt lỗi của bộ lọc; chốt hai bắt lỗi của người.

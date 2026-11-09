@@ -177,9 +177,9 @@ trong PR là tự đóng task cha trước khi người kiểm.
 
 | Tầng | Bắt buộc | Cấm |
 |---|---|---|
-| `level/epic` | `level/epic` · 1 × `type/*` · ≥ 1 × `area/*` | mọi `gate/*` |
-| `level/task` | `level/task` · **đúng 1** × `gate/*` · **đúng 1** × `type/*` · ≥ 1 × `area/*` | |
-| `level/subtask` | `level/subtask` | `gate/*` (thừa hưởng từ task cha) |
+| `level/epic` | `level/epic` · 1 × `type/*` · ≥ 1 × `area/*` | mọi `gate/*` · nhãn phạm vi |
+| `level/task` | `level/task` · **đúng 1** × `gate/*` · **đúng 1** × `type/*` · ≥ 1 × `area/*` · **đúng 1** nhãn phạm vi nếu board dùng chung | |
+| `level/subtask` | `level/subtask` | `gate/*` và nhãn phạm vi (thừa hưởng từ task cha) |
 
 Milestone **không bắt buộc** (13/10/2026) — nhưng thiếu nó thì báo cáo theo mốc không
 đầy đủ, xem `commands/status.md`.
@@ -192,6 +192,24 @@ Thêm nhãn nhóm đó khi issue nối tới một chỉ tiêu nghiệm thu. Tas
 thành **phải đối chiếu đúng con số** của nhãn đó.
 
 > Không có `gate/*` nào = AO bỏ qua. Im lặng là không, không phải là có.
+
+### 5.1 Nhãn phạm vi — khi một board chứa nhiều repo
+
+Tên nhóm do `config.yaml → tracker.scope` đặt (ví dụ `repo/auth`), nên kernel chỉ biết "có
+một nhóm nhãn nói item này thuộc về đâu". Để trống `tracker.scope` = board một repo, và luật
+dưới đây không áp.
+
+| Luật | |
+|---|---|
+| Task **không** mang nhãn nhóm đó | **không instance nào** lấy — cùng luật với `gate/*` |
+| Task mang nhãn phạm vi của repo khác | instance này bỏ qua, dù gate và state đều đúng |
+| Nhãn phạm vi sai | người sửa. Agent **dừng + comment**, không tự sửa nhãn |
+
+`area/*` và nhãn phạm vi là **hai trục khác nhau**: `area/frontend` nói việc thuộc mảng nào,
+`repo/auth` nói code nằm ở repo nào. Một task `area/frontend` có thể ở bất kỳ repo.
+
+Epic không mang nhãn phạm vi vì **epic không quyết định repo** — một nhóm chức năng trải
+nhiều repo là chuyện thường, còn repo được quyết ở đơn vị giao việc, cùng chỗ với spec.
 
 ---
 

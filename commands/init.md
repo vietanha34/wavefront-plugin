@@ -16,7 +16,12 @@ Dùng AskUserQuestion nếu có, hỏi gọn trong một lần:
 
 1. **Chế độ** — `greenfield` (sản phẩm mới) · `contracted` (phạm vi đã khoá bằng hợp đồng) ·
    `existing-repo` (repo đang chạy dở)
-2. **Tracker** — adapter nào, workspace/team/board, prefix issue
+2. **Tracker** — adapter nào, workspace/team/board, prefix issue. Hỏi thêm **một câu bắt
+   buộc**: *board này có dùng cho repo/dự án nào khác không?* Có → `tracker.scope` là nhãn
+   phạm vi của repo này, dạng `<nhóm>/<giá trị>` (ví dụ `repo/auth`), và phải tạo nhãn đó
+   trên tracker cùng với một nhãn cho mỗi repo còn lại. Không → để trống, đừng bịa ra nhãn.
+   Đây là câu hỏi không suy ra được từ repo, và trả lời sai thì các instance orchestrator
+   lấy việc của nhau (`docs/PORTS.md §1.5`)
 3. **Storage** — tài liệu đi vào từ đâu, bản chốt đi ra đâu. Chọn `gdrive` thì hỏi thêm
    `folder_id` của thư mục gốc dự án trên Drive (và `drive_id` nếu là Shared Drive) —
    `search_files` không đệ quy nên tìm theo tên mỗi lần là tốn vô ích
@@ -79,6 +84,10 @@ Chép từ `${CLAUDE_PLUGIN_ROOT}/templates/`, **không** gõ lại nội dung:
 
 Còn lại: tám thư mục tài liệu cấp một theo `docs/DOC-TREE.md §1`, và trên tracker thì team,
 board, milestone, bộ nhãn theo `docs/NAMING.md §5`.
+
+Có `tracker.scope` thì **description của nhãn phạm vi** ghi đủ ba thứ: repo (dạng
+`<org>/<repo>`), nhánh đích, tên CI phải xanh. Nhãn là chỗ duy nhất người đứng ngoài repo
+đọc được những thứ đó, và nó cũng là chỗ orchestrator đối chiếu khi nghi mình lấy sai việc.
 
 `browser-tools.md` là tài liệu mà mọi spec **trỏ** tới chứ không chép lại, và hook
 `PreToolUse` cưỡng chế đúng thứ bậc trong đó — thiếu nó thì worker bị chặn mà không biết

@@ -87,6 +87,13 @@ task ID in the mandatory format · role · its closed file list · model tier wh
 picks one — followed by the merge order. Reviewers and any automated check read the LAST
 message only; a plan that exists only inside files reads as no plan at all.
 
+**Scope label — a board shared by several repos.** When `tracker.scope` is set, the parent
+TASK carries exactly one scope label and the sub-tasks you create in B7 carry **none**: they
+inherit it, exactly like the gate label (`${CLAUDE_PLUGIN_ROOT}/docs/NAMING.md §5.1`). Never
+add, remove or correct a scope label — a wrong one is a human decision, and changing it hands
+your work to another repo's orchestrator. Before B7, check the task's scope label equals the
+`tracker.scope` of the repo you are standing in; if it differs, comment and stop.
+
 ## Kernel scripts (deterministic — run these, never re-derive by judgement)
 
 `${CLAUDE_PLUGIN_ROOT}` is the plugin root. The **Read tool does not expand variables**:
@@ -114,7 +121,7 @@ node ${CLAUDE_PLUGIN_ROOT}/scripts/spec-lint.mjs <file.md> [<file.md> …] [--js
 Reads stdin when given no file. Exit 1 = at least one ERROR; the item stays where it is.
 
 **name-check** — issue titles and labels against `${CLAUDE_PLUGIN_ROOT}/docs/NAMING.md`,
-with the epic registry read from config.
+with the epic registry and the scope-label group (`tracker.scope`) read from config.
 
 ```bash
 node ${CLAUDE_PLUGIN_ROOT}/scripts/name-check.mjs --issues <issues.json> --config .wavefront/config.yaml [--json]

@@ -99,6 +99,13 @@ trong `adapters/orchestrator/ao-runbook.md`, và nó sở hữu hai substitution
 | monday | ○ | ✓ | ✗ | 2 | mô hình cột, không phải nhãn |
 | github | ○ | ✗ | **✓** | 1 | một tầng issue; `nesting_depth: 1` là giới hạn thật |
 
+**Một board, nhiều repo** là trường hợp thường: mỗi repo một instance orchestrator, tất cả
+quét cùng một board. `tracker.scope` khai một nhãn phạm vi (ví dụ `repo/auth`) ở tầng task,
+và ba luật đi theo: thiếu nhãn → **không instance nào** lấy · nhãn của repo khác → bỏ qua ·
+nhãn lệch với repo đang đứng → dừng + comment, **không** tự sửa nhãn. Chi tiết:
+[`docs/PORTS.md §1.5`](docs/PORTS.md). Cách rẻ hơn, khi làm được: một team một repo, rồi để
+`tracker.scope` trống.
+
 ### `docs` — ingest tài liệu vào, publish bản chốt ra
 
 | Adapter | | Cần gì | Ghi chú |

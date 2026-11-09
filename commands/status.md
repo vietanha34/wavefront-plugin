@@ -10,6 +10,11 @@ Tham số: `$ARGUMENTS`
 Đọc tracker qua adapter + `ledger/traceability.csv`. **Chỉ đọc** — không tạo, không sửa
 issue nào.
 
+`tracker.scope` có khai thì báo cáo này **không lọc theo phạm vi**: người cần thấy cả board.
+Bù lại mỗi epic và mỗi task liệt kê ra đều mang nhãn phạm vi của nó — một board nhiều repo
+mà báo cáo không nói repo nào thì không hành động được. Orchestrator thì ngược lại, nó lọc
+(`docs/PORTS.md §1.5`).
+
 ## Sáu mục
 
 ### 1. Tiến độ tổng
@@ -28,6 +33,8 @@ Done / In Review / In Progress — đếm và liệt kê.
 * task có `gate/blocked-partner` → cần nhắc đối tác
 * **task ở `Todo` mà không có `gate/*`** → người đã duyệt nhưng agent không thấy. Đây là lớp
   lỗi im lặng nhất, luôn để mục này lên đầu phần 4
+* **task ở `Todo`, có `gate/*`, nhưng thiếu nhãn phạm vi** → cùng lớp lỗi, khác nguyên nhân:
+  không instance nào nhận vì không ai biết nó thuộc repo nào. Đi ngay sau mục trên
 * epic còn việc nhưng không còn task nào ở `Todo` → agent sắp hết việc
 * epic đến hạn mốc mà spec chưa xong → nguy cơ trượt
 

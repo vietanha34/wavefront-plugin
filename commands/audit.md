@@ -13,7 +13,12 @@ là quyết định của người.
 
 ## Soát tracker
 
-1. Lấy issue qua adapter tracker.
+1. Lấy issue qua adapter tracker. `tracker.scope` có khai thì **hai lượt lấy**, không phải
+   một:
+   * **lượt trong phạm vi** — lọc theo nhãn phạm vi. Đây là tập đưa vào kernel.
+   * **lượt cả board, tầng task** — chỉ để tìm task **không mang nhãn phạm vi nào**. Lượt
+     này không đưa vào kernel: task của repo khác có registry epic khác, nên chấm nó sẽ ra
+     một trang lỗi giả.
 2. Chạy kernel:
    ```
    node ${CLAUDE_PLUGIN_ROOT}/scripts/name-check.mjs \
@@ -23,7 +28,7 @@ là quyết định của người.
 
 | Mức | Gồm | `--fix` |
 |---|---|---|
-| **Chảy máu** | task thiếu `gate/*` **và** đang ở `Todo` — người đã duyệt mà AO không thấy | chỉ báo |
+| **Chảy máu** | task thiếu `gate/*` **và** đang ở `Todo` — người đã duyệt mà AO không thấy · task thiếu **nhãn phạm vi** ở `Todo` — không instance nào lấy · task mang **≥ 2** nhãn phạm vi — hai instance cùng lấy | chỉ báo |
 | **Lỗi** | tên sai dạng · CODE ngoài registry · hai role một mã · thiếu P/W · nội dung > 80 ký tự | báo, đề xuất tên mới |
 | **Nợ** | sub-task thiếu `level/subtask` · nhãn đã bỏ còn gắn · thiếu milestone | `level/subtask` sửa được |
 

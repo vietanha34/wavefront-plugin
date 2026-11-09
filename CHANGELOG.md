@@ -1,5 +1,35 @@
 # Changelog
 
+> 0.2.2 … 0.4.1 khong co muc rieng o day; xem `git log`.
+
+## 0.5.0 — 2026-11-09
+
+### Them — pham vi quet cho board dung chung nhieu repo
+Mot board, nhieu repo, mot instance orchestrator moi repo. Truoc ban nay khong co bo loc nao
+nen cac instance lay viec cua nhau, va chuyen do chi lo ra khi worker da sua file o repo sai.
+
+- `config.yaml` → `tracker.scope`: **mot** nhan pham vi dang `<nhom>/<gia tri>` (vi du
+  `repo/auth`). Bo trong = board mot repo, khong loc.
+- Ba luat (`docs/PORTS.md §1.5`, `docs/NAMING.md §5.1`): thieu nhan -> **khong instance nao**
+  lay · nhan cua repo khac -> bo qua · nhan lech voi repo dang dung -> dung + comment,
+  **khong** tu sua nhan.
+- Nhan pham vi chi o tang `task`. Epic khong quyet dinh repo; sub-task thua huong.
+- Chot thu hai sau `In Progress`: moi duong dan trong "Dau vao da co" phai ton tai trong repo
+  nay. Chot mot bat loi cua bo loc, chot hai bat loi cua nguoi.
+- `work-item.schema.json`: them `scope` — ten nhan **day du**, de so nguyen van voi config.
+- `name-check.mjs`: task thieu nhan pham vi hoac mang >1 -> ERROR; epic/sub-task mang -> WARN.
+- `/wavefront:brief`: khoi QUET VIEC mang dieu kien pham vi + cach bao khi khong co viec;
+  `tracker.scope` trong thi **bo han** khoi do khoi prompt thay vi de `<CHUA KHAI>`.
+- `/wavefront:audit`: hai luot lay (trong pham vi -> kernel; ca board tang task -> tim task
+  thieu nhan). Them hai dong muc *chay mau*.
+- `/wavefront:init` hoi them mot cau bat buoc; `/wavefront:status` bao ca board kem cot pham vi.
+- `adapters/tracker/linear.md`: `list_issues.label` la **mot string**, khong AND duoc hai
+  nhan — loc pham vi phia server, loc cong trong bo nho. Kiem chung tren board that 09/11/2026.
+- Sua san: `set_labels` doi sang `addLabels`/`removeLabels`. `save_issue(labels: [...])` thay
+  ca bo nhan, nen moi lan gan them nhan la xoa sach `repo/*` va `gate/*`.
+- Eval case thu bay: `scan-scope`.
+- Quyet dinh: `docs/DECISIONS.md` D-17, gom ca ba phuong an da can va vi sao khong chon.
+
 ## 0.2.1 — 2026-10-15
 
 ### Sua — bo eval

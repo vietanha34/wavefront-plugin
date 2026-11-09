@@ -24,7 +24,7 @@ Nhờ vậy lắp một tracker mới chỉ là thêm một adapter, không sử
 
 | Thao tác | Vào | Ra |
 |---|---|---|
-| `query_queue` | điều kiện quét (tầng, state, nhãn cổng, blocker đã xong) | danh sách work item, đã sắp ưu tiên |
+| `query_queue` | điều kiện quét (tầng, state, nhãn cổng, **nhãn phạm vi**, blocker đã xong) | danh sách work item, đã sắp ưu tiên |
 | `create_work_item` | tiêu đề, mô tả, parent, nhãn, milestone, state | id |
 | `transition` | id, state đích | ok / từ chối kèm lý do |
 | `comment` | id, nội dung | id comment |
@@ -97,6 +97,38 @@ lực** — nên Jira (`false`) và Linear (`true`) chạy đúng cùng một or
 `gate: "none"` nghĩa là item không có nhãn cổng nào → agent **phải bỏ qua**. Adapter chịu
 trách nhiệm dịch "không có nhãn" thành giá trị tường minh này, thay vì để orchestrator suy
 diễn từ một mảng rỗng.
+
+### 1.5 Phạm vi quét — một board, nhiều repo
+
+Một board dùng chung cho nhiều repo là trường hợp **thường**, không phải ngoại lệ: mỗi repo
+có một instance orchestrator riêng, tất cả quét cùng một board. Không có bộ lọc thì chúng
+lấy việc của nhau, và phát hiện ra chuyện đó khi worker đã sửa file ở repo sai.
+
+`config.yaml → tracker.scope` khai **một** nhãn, dạng `<nhóm>/<giá trị>`, ví dụ `repo/auth`.
+Trống nghĩa là board chỉ có một repo và không lọc gì.
+
+Ba luật, cùng hình dạng với `gate/*`:
+
+1. **Task không mang nhãn nào thuộc `<nhóm>/`** → không instance nào lấy. Im lặng là không.
+2. **Task mang nhãn phạm vi khác** → bỏ qua, kể cả khi tầng, state, cổng và blocker đều đúng.
+3. **Lệch thì dừng, không sửa nhãn.** Trước khi chuyển một task sang `in_progress`, so
+   `scope` của item với `tracker.scope` của repo đang đứng. Lệch → comment rồi dừng. Nhãn
+   phạm vi là quyết định của người; agent tự sửa nó là tự giao việc cho mình.
+
+Chỉ tầng `task` mang nhãn này. Epic **không** quyết định repo — nó là nhóm chức năng, có thể
+trải nhiều repo. Sub-task thừa hưởng từ task cha, như `gate/*`.
+
+Nghĩa vụ của adapter:
+
+* lọc theo phạm vi **phía server** nếu tracker làm được; không được thì lọc trong bộ nhớ và
+  nói rõ trong phần "không làm được gì" rằng mỗi lượt quét phải tải cả board;
+* điền `scope` vào envelope — **tên nhãn đầy đủ**, không bỏ tiền tố — để một lần lấy sai
+  item phát hiện được thay vì phải suy diễn;
+* tracker không lọc được theo nhãn lẫn field thì **không được quét board dùng chung**: báo
+  cho người rằng phải tách team/board theo repo, đừng quét hết rồi tự chọn.
+
+Cách rẻ nhất vẫn là **một team (hoặc board) một repo** — khi đó `tracker.team` đã là bộ lọc
+và `tracker.scope` để trống. Nhãn phạm vi chỉ cần khi một team buộc phải chứa nhiều repo.
 
 ---
 

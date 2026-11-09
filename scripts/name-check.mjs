@@ -84,6 +84,39 @@ function loadRegistry(path) {
   return { codes: new Set(codes), shorts: new Set(shorts) };
 }
 
+/* ---------- pham vi quet (tracker.scope) ---------- */
+
+// Tra ve TIEN TO nhom, vi du "repo/". null = khong khai -> khong kiem nhan pham vi.
+function loadScopePrefix(path) {
+  if (!path) return null;
+  let raw;
+  try {
+    raw = readFileSync(path, "utf8");
+  } catch {
+    return null; // loadRegistry da canh bao chuyen khong doc duoc config
+  }
+  const lines = raw.split(/\r?\n/);
+  const head = lines.findIndex((l) => /^tracker:\s*$/.test(l));
+  if (head === -1) return null;
+  for (let i = head + 1; i < lines.length; i++) {
+    const l = lines[i];
+    if (l.trim() === "" || l.trim().startsWith("#")) continue;
+    if (!/^\s/.test(l)) break; // het khoi tracker
+    const m = l.match(/^\s{1,4}scope:\s*["']?([^"'#\s]*)["']?/);
+    if (!m) continue;
+    const v = m[1];
+    if (!v || v === "null" || v.startsWith("<")) return null; // chua khai / con placeholder
+    const slash = v.indexOf("/");
+    if (slash < 1) {
+      add("WARN", "-", "config", `tracker.scope "${v}" khong co dang <nhom>/<gia tri>.`,
+        "vi du repo/auth — bo qua kiem nhan pham vi");
+      return null;
+    }
+    return v.slice(0, slash + 1);
+  }
+  return null;
+}
+
 /* ---------- doc issue ---------- */
 
 function readStdin() {
@@ -237,6 +270,10 @@ function checkLabels(iss, labels, t) {
     if (count("gate/") > 0) add("ERROR", iss.id, "epic-gate", "Epic khong duoc mang gate/*.");
     if (count("type/") !== 1) add("WARN", iss.id, "epic-type", `Epic can dung 1 type/* (dang co ${count("type/")}).`);
     if (count("area/") < 1) add("WARN", iss.id, "epic-area", "Epic can it nhat 1 area/*.");
+    if (scopePrefix && count(scopePrefix) > 0) {
+      add("WARN", iss.id, "epic-scope", `Epic khong nen mang ${scopePrefix}* — epic khong quyet dinh repo.`,
+        "chuyen nhan pham vi xuong tung task");
+    }
   }
 
   if (t === "task") {
@@ -249,17 +286,30 @@ function checkLabels(iss, labels, t) {
     }
     if (count("type/") !== 1) add("WARN", iss.id, "task-type", `Can dung 1 type/* (dang co ${count("type/")}).`);
     if (count("area/") < 1) add("WARN", iss.id, "task-area", "Can it nhat 1 area/*.");
+    if (scopePrefix) {
+      const s = count(scopePrefix);
+      if (s === 0) {
+        add("ERROR", iss.id, "task-scope", `Thieu nhan ${scopePrefix}* — KHONG instance nao lay task nay.`,
+          `gan dung mot nhan ${scopePrefix}<pham vi>`);
+      } else if (s > 1) {
+        add("ERROR", iss.id, "task-scope", `Co ${s} nhan ${scopePrefix}* — phai dung mot: mot task, mot repo, mot PR.`);
+      }
+    }
     // 13/10/2026: milestone KHONG bat buoc — khong canh bao tung issue nua.
   }
 
   if (t === "subtask") {
     if (count("gate/") > 0) add("WARN", iss.id, "sub-gate", "Sub-task khong can gate/* — thua huong tu task cha.");
+    if (scopePrefix && count(scopePrefix) > 0) {
+      add("WARN", iss.id, "sub-scope", `Sub-task khong can ${scopePrefix}* — thua huong tu task cha.`);
+    }
   }
 }
 
 /* ---------- chay ---------- */
 
 const reg = loadRegistry(flag("config"));
+const scopePrefix = loadScopePrefix(flag("config"));
 const issues = loadIssues();
 
 for (const iss of issues) {

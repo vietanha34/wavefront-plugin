@@ -52,6 +52,12 @@
     },
     "type": { "type": ["string", "null"], "description": "Ban chat: feature | bug | tech-debt | decision | risk | change-request." },
     "area": { "type": "array", "items": { "type": "string" }, "default": [] },
+    "scope": {
+      "type": "array",
+      "items": { "type": "string" },
+      "default": [],
+      "description": "Nhan pham vi cua item — TEN NHAN DAY DU, KHONG bo tien to (vi du \"repo/auth\"). Day la cho khac `acceptance`, va khac co y: so voi tracker.scope trong config phai la so khop nguyen van, moi phep bien doi la mot cho sai. Mang rong = item khong mang nhan pham vi nao -> KHONG instance nao duoc lay (PORTS §1.5). Chi tang `task` mang gia tri; epic va subtask de rong."
+    },
     "acceptance": {
       "type": "array",
       "items": { "type": "string" },

@@ -40,12 +40,28 @@ Lý do thực tế: trên board hiện tại có 18 task thiếu nhãn cổng v�
 trong đó bốn task đã ở `Todo` và đứng yên. Để orchestrator suy diễn từ mảng rỗng là mời lại
 đúng lớp lỗi đó.
 
+## Phạm vi quét — board dùng chung nhiều repo
+
+Luật ở `docs/PORTS.md §1.5`. Adapter phải nói được **hai** điều:
+
+| Phải khai | Vì sao |
+|---|---|
+| lọc theo nhãn phạm vi được phía server hay chỉ trong bộ nhớ | lọc trong bộ nhớ nghĩa là mỗi lượt quét tải cả board — thuộc phần "không làm được gì" |
+| điền `scope` vào envelope bằng **tên nhãn đầy đủ** | orchestrator so nguyên văn với `tracker.scope`; mọi phép bỏ tiền tố là một chỗ lấy sai item |
+
+| Adapter | Lọc phạm vi | Ghi chú |
+|---|---|---|
+| **linear** | server, **một nhãn một lệnh** | `list_issues.label` là một string, không AND được với `gate/*` → lọc repo trước, cổng sau |
+| **file** | bộ nhớ | `outbox/` nằm trong repo nên thường không cần lọc |
+
 ## Viết một adapter mới
 
 1. Bảng cờ năng lực + `tier_map` (PHASE/TASK của framework là gì bên đó)
 2. `state_map`: sáu state chuẩn → state thật
 3. Ánh xạ bảy thao tác sang tool thật (MCP tool, CLI, hoặc REST)
-4. Phần "không làm được gì"
+4. Lọc được phạm vi bằng gì (§trên). Không lọc được bằng nhãn lẫn field → adapter **phải**
+   từ chối quét board dùng chung, thay vì quét hết rồi tự chọn
+5. Phần "không làm được gì"
 
 Rồi chạy bộ eval dùng chung của port. Không qua nghĩa là chưa hiện thực đủ.
 

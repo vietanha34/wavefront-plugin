@@ -43,7 +43,7 @@ title: "Retention · ADD — Chart phân phối user theo nhóm level"
 tier: phase                 # phase | task
 parent: RET
 state: backlog
-labels: [gate/agent-ready, type/change-request, area/frontend, ctkt/retention]
+labels: [gate/agent-ready, type/change-request, area/frontend, ctkt/retention, repo/analytics]
 milestone: M4
 blocked_by: []
 pr: []
@@ -59,7 +59,7 @@ created: 2026-10-13
 
 | Port | Hiện thực |
 |---|---|
-| `query_queue` | đọc `items/*.md`, lọc front-matter, sắp theo ưu tiên |
+| `query_queue` | đọc `items/*.md`, lọc front-matter (gồm nhãn phạm vi `tracker.scope`), sắp theo ưu tiên |
 | `create_work_item` | ghi file mới + cập nhật `index.md` |
 | `transition` | sửa `state` trong front-matter |
 | `comment` | append vào mục `## Nhật ký` của file |
@@ -74,6 +74,9 @@ created: 2026-10-13
 * Cổng `backlog → todo` vẫn là **của người** — tự sửa `state: todo` trong file là hành động
   tương đương kéo issue trên board, và agent không được làm.
 * `index.md` sinh lại hoàn toàn mỗi lần ghi, đừng sửa tay.
+* **Phạm vi**: `outbox/` nằm trong repo nên nó đã là một repo một hàng đợi, và `tracker.scope`
+  thường để trống. Khai nó khi nhiều dự án dùng chung một `outbox/` — luật `PORTS §1.5` áp
+  nguyên: thiếu nhãn phạm vi thì không lấy, lệch nhãn thì dừng.
 
 ## Chuyển sang tracker thật
 

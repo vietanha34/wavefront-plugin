@@ -36,6 +36,9 @@ GATE="$(get gate_script)"
 # Bo trong (hoac con placeholder cua template) -> dung ban di kem plugin. In duong dan
 # da resolve: AO khong expand CLAUDE_PLUGIN_ROOT, nen gia tri in ra phai chay duoc nhu-la.
 case "$GATE" in ""|null|"<"*) GATE="$PLUGIN_ROOT/scripts/gate.sh" ;; esac
+# Pham vi quet: lay trong khoi `tracker:` thoi, de khong bat `scope:` cua khoi khac.
+SCOPE="$(sed -n '/^tracker:/,/^[^[:space:]]/p' "$CFG" | sed -n 's/^[[:space:]]*scope:[[:space:]]*\(.*\)$/\1/p' | head -1 | strip)"
+case "$SCOPE" in null|"<"*) SCOPE="" ;; esac
 INTEG="$(get integration)"
 FIXP="$(get fix_policy)"
 LANG="$(get language)"
@@ -46,6 +49,19 @@ LANG="$(get language)"
 cat <<EOF
 [wavefront] Repo nay dung quy trinh wavefront. Config: ${CFG}
 Du an: ${NAME:-?} (${CODE:-?}) · tracker: ${TRACKER:-?} · orchestrator: ${ORCH:-?} · ngon ngu tai lieu: ${LANG:-?}
+EOF
+
+if [ -n "$SCOPE" ]; then
+cat <<EOF
+
+PHAM VI CUA REPO NAY: ${SCOPE} — board dung chung nhieu repo.
+- Chi lay work item mang dung nhan nay. Khong mang nhan pham vi nao -> KHONG lay.
+- Mang nhan pham vi khac -> viec cua instance khac, bo qua.
+- Lech voi pham vi o day -> dung + comment, KHONG tu sua nhan. (docs/PORTS.md §1.5)
+EOF
+fi
+
+cat <<EOF
 
 LUAT BAT BUOC trong repo nay:
 - Nhan mot work item tu tracker de THUC THI -> chay skill \`wavefront:epic-taskization\`

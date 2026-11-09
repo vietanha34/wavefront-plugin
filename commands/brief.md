@@ -32,9 +32,13 @@ plugin. Trên máy mới phải cài ở scope user.
 
 ## Sinh prompt cho `orchestrator`
 
-Lấy từ config: `project.code` · `tracker.*` · `orchestrator.gate_script` ·
+Lấy từ config: `project.code` · `tracker.*` (gồm `tracker.scope`) · `orchestrator.gate_script` ·
 `branches.*` · `budget.*` · `fix_policy`. Chỗ nào config trống thì **để nguyên dấu
 `<CHƯA KHAI>`** trong văn bản, đừng đoán — để người thấy mà điền.
+
+Ngoại lệ thứ hai: `tracker.scope` trống nghĩa là board chỉ có một repo. Khi đó **bỏ hẳn**
+khối phạm vi khỏi prompt, đừng để `<CHƯA KHAI>` — một điều kiện quét mà AO không điền được
+sẽ bị nó bỏ qua hoặc đoán, cả hai đều tệ hơn là không có.
 
 Ngoại lệ duy nhất: `orchestrator.gate_script` trống thì điền đường dẫn **tuyệt đối đã
 resolve** của `${CLAUDE_PLUGIN_ROOT}/scripts/gate.sh` (dòng `[wavefront] Gate: chay …`
@@ -50,25 +54,43 @@ NGUỒN SỰ THẬT
 Không tự suy ra việc cần làm từ tài liệu trong repo hay knowledge base.
 Tài liệu chỉ để hiểu bối cảnh, không phải để sinh việc.
 
-QUÉT VIỆC
+QUÉT VIỆC — phạm vi của instance này: <tracker.scope>
 Lấy work item khi thỏa MỌI điều kiện: tầng task · state Todo ·
-có nhãn cổng cho phép agent · không có nhãn chặn · mọi blocker đã xong.
+có nhãn cổng cho phép agent · không có nhãn chặn · mọi blocker đã xong ·
+MANG NHÃN <tracker.scope>.
+Board này dùng chung cho nhiều repo, mỗi repo một instance như bạn.
+Task không mang nhãn phạm vi nào → KHÔNG instance nào lấy, kể cả bạn.
+Task mang nhãn phạm vi khác → việc của instance khác, bỏ qua.
+KHÔNG BAO GIỜ nới điều kiện phạm vi để có việc làm.
 Ưu tiên: rework trước → priority cao → mốc gần hạn.
-Không có gì thỏa → DỪNG và báo cáo. Không tự tìm việc khác.
+Không có gì thỏa → DỪNG và báo một dòng kèm số đếm, rồi hết:
+  [<tracker.scope>] Không có task nào thỏa điều kiện quét.
+  Todo + cổng + phạm vi: <n> · chờ blocker: <n> · In Review chờ duyệt: <n>
+Không tự tìm việc khác.
 
 KHI NHẬN MỘT TASK
-1. Chuyển sang In Progress.
-2. Chạy skill `/wavefront:epic-taskization` trên tài liệu của task.
+1. ĐỐI CHIẾU PHẠM VI, trước mọi thứ khác: nhãn phạm vi của task phải đúng bằng
+   <tracker.scope> của repo bạn đang đứng. Lệch → comment rồi DỪNG.
+   KHÔNG sửa nhãn, KHÔNG đi tìm file ở repo khác. Nhãn phạm vi là quyết định của người.
+2. Chuyển sang In Progress. Rồi kiểm ngay: mọi đường dẫn trong mục "Đầu vào đã có"
+   của spec có tồn tại trong repo này không. Thiếu → GIỮ In Progress, comment BỊ CHẶN,
+   KHÔNG tạo file thay thế và KHÔNG đi tìm ở repo khác. Đây là chốt thứ hai của cùng
+   một lỗi: task dán nhãn phạm vi sai.
+3. Chạy skill `/wavefront:epic-taskization` trên tài liệu của task.
    ĐÂY LÀ BƯỚC BẮT BUỘC, không phải tuỳ chọn. Không tự chia việc bằng phán đoán.
-3. Ra bao nhiêu task con thì tạo bấy nhiêu sub-task trên tracker.
+4. Ra bao nhiêu task con thì tạo bấy nhiêu sub-task trên tracker.
    Có wave spec → tạo hai đợt: lúc nhận chỉ tạo sub-task spec; sau khi spec được
    duyệt và merge mới tạo phần còn lại.
-4. Một sub-task = một worker = một PR.
+5. Một sub-task = một worker = một PR, nhánh nằm trong repo của task cha.
 
 ĐẶT TÊN  (luật đầy đủ: docs/NAMING.md của plugin)
 sub-task: <CODE>-P<p>-W<w>-T<n>[sfx]-<role>[-<slug>]  <nội dung ≤80 ký tự>
   CODE phải có trong registry epic của config. P và W bắt buộc.
   role đúng MỘT trong: spec ctr be fe int vis fix docs ops
+nhãn sub-task: chỉ level/subtask. KHÔNG nhãn cổng, KHÔNG nhãn phạm vi —
+  cả hai thừa hưởng từ task cha. Gắn lại là tạo ra hai nguồn sự thật.
+Khi gắn thêm nhãn cho một issue, dùng lệnh THÊM/BỚT nhãn. Lệnh ghi cả mảng nhãn
+  sẽ xoá sạch nhãn phạm vi và nhãn cổng đang có.
 PR: tiêu đề, nhánh và body CHỈ mang mã sub-task của chính nó.
   Không mã task cha, không mã epic. Tracker tự đóng mọi issue có mã trong PR.
 
@@ -120,6 +142,11 @@ thì không thấy gì.
 
 Nói rõ trong prompt: `[PM]` chỉ là **quyết định của người** khi ghi rõ *"người chốt: …"*.
 PM relay, không duyệt thay.
+
+Khác orchestrator ở một điểm: PM báo cáo **cả board**, không lọc theo `tracker.scope` —
+người cần thấy toàn cảnh. Bù lại, mỗi dòng trong báo cáo phải mang cột phạm vi, và mục "cần
+người xử lý" thêm một dòng nữa: *task ở `Todo`, có nhãn cổng, nhưng **thiếu nhãn phạm vi*** —
+đó là việc không instance nào nhận và không ai biết.
 
 ## Sinh prompt cho `worker`
 

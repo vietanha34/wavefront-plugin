@@ -40,13 +40,37 @@ Linear chỉ có **một** loại thực thể: Issue. Phân cấp hoàn toàn b
 
 | Port | Linear MCP |
 |---|---|
-| `query_queue` | `list_issues` (team, state, label, parentId) + `get_issue includeRelations` để kiểm blocker |
+| `query_queue` | `list_issues` (team, state, **label**, parentId) + `get_issue includeRelations` để kiểm blocker. Một lệnh lọc được **một** nhãn — xem dưới |
 | `create_work_item` | `save_issue` (parentId cho phân cấp) |
 | `transition` | `save_issue` với state đích |
 | `comment` | `save_comment` |
 | `link_pr` | Linear tự gắn qua mã trong PR; không cần gọi |
 | `read_state` | `get_issue` |
-| `set_labels` | `save_issue` với mảng label |
+| `set_labels` | `save_issue(addLabels, removeLabels)`. **Không** dùng `save_issue(labels: [...])`: trường đó **thay cả bộ nhãn**, nên một lần gắn thêm là xoá sạch `repo/*`, `gate/*`, `ctkt/*` còn lại |
+
+## Phạm vi quét — `label` nhận MỘT nhãn, không phải mảng
+
+Hợp đồng: `docs/PORTS.md §1.5`.
+
+`list_issues.label` là **một string** (tên nhãn hoặc id). Không AND được hai nhãn trong một
+lệnh, nên **không** lấy được "`gate/agent-ready` và `repo/auth`" bằng một lần gọi.
+
+Thứ tự đúng, đã kiểm chứng trên board thật (09/11/2026, team có 38 nhãn, `repo/analytics`
+`repo/auth` `repo/helm` là **tên nhãn phẳng** — truyền nguyên văn `repo/auth`):
+
+1. `list_issues(team, state: "Todo", label: "<tracker.scope>", fields: ["title","labels","parentId","priority","projectMilestone","url"])`
+   — lọc **phạm vi** phía server, vì trên board nhiều repo nó chọn lọc hơn `gate/*` nhiều lần.
+2. Lọc trong bộ nhớ từ `labels` đã lấy về: `level/task` · đúng một `gate/*` cho phép ·
+   không `review/rework` thì xét sau · bỏ item có nhãn chặn.
+3. `get_issue(fields: ["relations"])` cho các ứng viên còn lại để kiểm blocker.
+
+Đảo thứ tự hai bước đầu (lọc `gate/*` phía server rồi lọc repo trong bộ nhớ) vẫn ra đúng kết
+quả nhưng tải về cả việc của repo khác, và mỗi item tải về là một cơ hội lấy sai.
+
+Lọc nhiều nhãn phía server thì Linear chỉ có một đường: **saved view**. Tạo view trên UI rồi
+`list_issues(customView: "<tên view>")`. Đổi lại, điều kiện quét không còn nằm trong repo —
+sửa view là sửa luật mà không có commit nào. Chỉ dùng khi điều kiện phức tạp hơn một nhãn,
+và ghi lại thành DECISION.
 
 ## Ánh xạ state
 
@@ -72,6 +96,8 @@ của nó merge, nên bỏ các lệnh ghi mà tự động hoá đã làm.
   trên UI trước.
 * **Không có trường type** → mọi phân cấp dựa vào nhãn, nên nhãn sai là phân cấp sai.
 * **Không có state "blocked"** → bị chặn thì giữ `In Progress` + comment.
+* **Không lọc được hai nhãn trong một lệnh** — `label` là một string. Phạm vi lọc phía
+  server, cổng lọc trong bộ nhớ (xem trên).
 
 ## Quan hệ và comment
 

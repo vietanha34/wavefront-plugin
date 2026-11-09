@@ -27,6 +27,11 @@ tracker:
   workspace: <workspace>
   team: <team>
   board: "<board / project name>"
+  # Pham vi quet — chi khai khi board dung chung cho nhieu repo / nhieu instance
+  # orchestrator. Dang <nhom>/<gia tri>, dung TEN NHAN nhu tracker hien no.
+  # Mot repo dung dung mot gia tri. Bo trong = board chi co mot repo, khong loc.
+  # Task khong mang nhan nhom nay -> KHONG instance nao lay (NAMING §5).
+  scope: <nhom>/<gia tri>
   state_map:                # 6 state chuan cua framework -> state that
     backlog: Backlog
     todo: Todo

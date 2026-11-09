@@ -55,6 +55,10 @@ Có ERROR thì **không tạo issue**. Sửa rồi chạy lại. Đây là cổn
 Qua adapter tracker trong config. Nhãn theo `docs/NAMING.md §5`:
 
 * `level/task` · **đúng một** `gate/*` · **đúng một** `type/*` · ≥ 1 `area/*` · milestone
+* `tracker.scope` có khai → **đúng một** nhãn phạm vi, và là nhãn của repo đang đứng.
+  Không chắc task thuộc repo nào thì đó là một câu hỏi cho người (`gate/needs-human`),
+  không phải một phỏng đoán: thiếu nhãn phạm vi thì không instance nào lấy, mà sai nhãn
+  thì instance khác lấy (`docs/NAMING.md §5.1`)
 * thêm nhãn nhóm `acceptance` (ví dụ `ctkt/*`) nếu issue nối tới một điều khoản nghiệm thu
 
 State = `Backlog`. **Không bao giờ** tự đặt `Todo`.
