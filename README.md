@@ -122,7 +122,8 @@ nhãn lệch với repo đang đứng → dừng + comment, **không** tự sử
 | Adapter | | Cần gì | Ghi chú |
 |---|:---:|---|---|
 | claude-artifact | ✓ | Artifact tool + đăng nhập claude.ai | Claude tự vẽ. Design type lưu nội dung thành file đọc được, nên export vào repo chạy được |
-| local | ✓ | — | người tự đặt file vào thư mục design |
+| storage | ✓ | đúng thứ `storage.ingest` cần | design **sống** trong cây tài liệu (`03_Thiet-ke/`), cùng chỗ với hợp đồng. Khai `folder_id` một lần ở `storage`; `publish` thành no-op |
+| local | ✓ | — | người tự đặt file thẳng vào thư mục design trong repo |
 | figma | ○ | connector Figma | chỉ export |
 | claude-design | ✗ | — | `claude.ai/design` độc lập đóng cửa 14/12/2026 |
 

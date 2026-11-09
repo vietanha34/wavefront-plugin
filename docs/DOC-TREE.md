@@ -182,8 +182,36 @@ một file nên hai phase song song trên cùng canvas là shared surface, và t
 đúng một file nằm trong closed file list. Màn hình dùng chung giữa các epic đi vào
 `design/system/` — cùng luật với shared surface, một chủ một chỗ.
 
+`<Screen>.dc.html` là hình dạng của adapter `claude-artifact`. Với `design.adapter: storage`
+thì file export là chính file người đã đặt vào cây tài liệu — `LevelManagement_v1.2.png`,
+`LevelManagement-states_v1.2.pdf` — đặt tên theo §2 như mọi tài liệu khác, còn `design.yaml`
+ghi thêm `file_id` và `url` của bản gốc.
+
 Luật đầy đủ: `adapters/design/README.md`. Bản publish cho người ngoài repo đi vào
 `03_Thiet-ke/<CODE>-P<n>/` trên kho ngoài.
+
+### 4.2.1 Khi design SỐNG trên kho tài liệu
+
+`design.adapter: storage` nghĩa là `03_Thiet-ke/` **là** kho gốc, không phải bản sao đi ra:
+
+```
+<Dự án>/03_Thiet-ke/          ← trên Drive (hoặc đĩa), dưới folder_id của storage.ingest
+├── He-thong/                 ← design system, MỘT cái cho cả software
+│   └── tokens_v1.0.png
+└── <CODE>-P<n>/              ← canvas của phase. ĐÚNG BẰNG chỗ publish hạ cánh
+    └── LevelManagement_v1.2.png
+```
+
+Thư mục con của một thư mục cấp một dùng discriminator trần (`He-thong/`, `SG-P3/`), không
+mang tiền tố `NN_` — cùng luật với `04_Nghiem-thu/<mốc>/` và `01_De-xuat/<ngày>/`.
+
+Hai hệ quả:
+
+* `<CODE>-P<n>` ở đây và chỗ `design.publish` hạ cánh phải **trùng nhau**. Trùng thì
+  `publish` là no-op; lệch thì mỗi lần publish đẻ ra một bản sao của chính nó.
+* `export` vào `.wavefront/epics/<CODE>/P<n>/design/` **vẫn bắt buộc**. Bản worker đọc phải
+  là bản đã duyệt có `sha256`, không phải bản đang có trên Drive lúc worker chạy
+  (`docs/PORTS.md §5.1`).
 
 ### 4.3 `APPEND-ONLY` nghĩa là gì
 

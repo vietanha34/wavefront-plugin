@@ -25,9 +25,14 @@ Dùng AskUserQuestion nếu có, hỏi gọn trong một lần:
 3. **Storage** — tài liệu đi vào từ đâu, bản chốt đi ra đâu. Chọn `gdrive` thì hỏi thêm
    `folder_id` của thư mục gốc dự án trên Drive (và `drive_id` nếu là Shared Drive) —
    `search_files` không đệ quy nên tìm theo tên mỗi lần là tốn vô ích
-4. **Branch topology** — main, branch tích hợp (thường `dev`, không phải main), tiền tố
+4. **Design** — ai vẽ và design nằm đâu: Claude vẽ (`claude-artifact`) · nằm trong cây tài
+   liệu cùng chỗ với hợp đồng (`storage`, dùng lại `folder_id` ở trên, không hỏi lại) ·
+   người đặt thẳng vào repo (`local`). Không có design thì bỏ cả khối, đừng khai
+   `claude-artifact` cho có — khai một kho gốc không tồn tại thì mọi task design chết
+   giữa đường
+5. **Branch topology** — main, branch tích hợp (thường `dev`, không phải main), tiền tố
    feature branch. Hỏi rõ, đừng suy ra. Ghi thành DECISION.
-5. **Lệnh kiểm** — typecheck, unit, integration; datastore thật nếu có
+6. **Lệnh kiểm** — typecheck, unit, integration; datastore thật nếu có
 
 Không có người để hỏi (phiên chạy theo lịch): lấy cách đọc hợp lý nhất, ghi rõ ở đầu kết quả
 cách đọc đã chọn, và chạy tiếp.

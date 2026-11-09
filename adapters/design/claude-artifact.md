@@ -3,7 +3,11 @@
 Hiện thực port `design` (xem `docs/PORTS.md §5`) bằng **Artifact tool** của Claude Code, với
 Artifact type `Design` và `Design System`.
 
-Đây là adapter duy nhất trong đó Claude **tự vẽ** được. Các adapter khác (`figma`) chỉ đọc.
+Đây là adapter duy nhất trong đó Claude **tự vẽ** được. Các adapter khác (`storage`, `figma`)
+chỉ đọc — design đã có sẵn, việc của adapter là đưa nó vào repo.
+
+Design nằm trên Drive hoặc trong thư mục dự án thì đây **không** phải adapter cần tìm:
+dùng [`storage.md`](storage.md).
 
 ## Khảo sát — Artifact đọc được từ Claude Code không? Có.
 
@@ -193,7 +197,7 @@ publish không đổi nội dung file nào — nên nó **không** thay được
 
 ```yaml
 design:
-  adapter: claude-artifact    # claude-artifact | local | figma
+  adapter: claude-artifact    # claude-artifact | storage | local | figma
   system:
     artifact: https://claude.ai/artifact/<id>   # type `Design System`, một cái cho cả software
     path: .wavefront/design/system/

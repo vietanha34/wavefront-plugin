@@ -2,6 +2,34 @@
 
 > 0.2.2 … 0.4.1 khong co muc rieng o day; xem `git log`.
 
+## 0.6.0 — 2026-11-09
+
+### Them — design song trong cay tai lieu (`design.adapter: storage`)
+Truoc ban nay enum `design.adapter` chi co `claude-artifact | local | figma` — toan la cong
+cu VE. Du an co design tren Drive khong co gia tri nao dung: khai `claude-artifact` la khai
+mot kho goc khong ton tai, va chuyen do chi lo ra luc giao viec.
+
+- `design.adapter: storage` — design nam trong cay tai lieu, canh hop dong va CTKT. Adapter
+  that do `storage.ingest` quyet (`local` hay `gdrive`), khoi `design` **khong** khai
+  adapter lan hai. Day la chieu nguoc cua `design.publish.via: storage.publish` da co.
+- `design.source.via: storage.ingest` + `design.source.folder`. Phan giai: `gdrive` ->
+  thu muc con duoi `folder_id`; `local` -> duong dan tren dia (`storage.ingest.path` la noi
+  snapshot ha canh, **khong** phai goc nguon).
+- `publish` thanh **no-op** khi adapter la `storage`: nguon va dich la cung mot thu muc.
+  `<CODE>-P<n>` o hai noi phai trung nhau, lech thi moi lan publish de ra ban sao cua chinh no.
+- `adapters/design/storage.md`; `03_Thiet-ke/{He-thong,<CODE>-P<n>}/` (DOC-TREE §4.2.1).
+- `export` van **bat buoc**, va ly do doi: ban worker doc phai la ban DA DUYET co `sha256`,
+  khong phai ban dang co tren Drive luc worker chay; va file worker fetch khong nam trong
+  closed file list nao. Ly do "worker khong co connector" tut xuong hang ba va ghi ro la
+  **chua kiem chung**.
+- Task spec mang CA HAI: link/id kho goc cho nguoi mo xem, duong dan repo cho worker doc.
+  Chi duong dan repo vao closed file list.
+- `adapters/docs/gdrive.md`: them dong `image/*` + `application/pdf` — `exportMimeType` bo
+  trong, `download_file_content` tra base64, hash bytes goc. Byte-exact vi khong phai file
+  native cua Google. Day la duong `verify` cua design PNG.
+- `/wavefront:init` hoi them cau Design; `/wavefront:audit` bat khoi `design` tro vao cho
+  khong co — ba dang cua cung mot lop loi.
+
 ## 0.5.0 — 2026-11-09
 
 ### Them — pham vi quet cho board dung chung nhieu repo

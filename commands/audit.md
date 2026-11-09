@@ -41,6 +41,11 @@ Mục "chảy máu" lên đầu báo cáo, kèm danh sách issue cụ thể. The
 * hậu tố `-final`, thư mục `final/`, thư mục `_backup_*` đặt tại chỗ
 * `MANIFEST.yaml` thiếu, hoặc có file không khai trong manifest, hoặc khai mà không có file
 * `sources/*/meta.yaml` thiếu `sha256`, hoặc hash không khớp nội dung → tài liệu nguồn đã đổi
+* **khối `design` trỏ vào chỗ không có**: `design.system.path` hay `design.canvas.path` không
+  tồn tại trong repo → `export` chưa chạy, mọi task design sẽ chết giữa đường ·
+  `adapter: claude-artifact` mà `design.system.artifact` trống hoặc còn placeholder → khai
+  một kho gốc không tồn tại · `adapter: storage` mà `design.source.folder` không tìm thấy
+  qua `storage.ingest`. Ba cái này cùng một lớp lỗi và chỉ lộ ra lúc giao việc
 
 ## Soát spec
 

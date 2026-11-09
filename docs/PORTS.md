@@ -219,15 +219,28 @@ Ba chiều, không phải một "nơi chứa design":
 
 | Chiều | Việc | Luật |
 |---|---|---|
-| `create` | Claude vẽ trong kho gốc | người duyệt ở đó, cùng cổng với spec |
+| `create` | design ra đời | Claude vẽ trong kho gốc (`claude-artifact`), hoặc người đặt file vào **kho tài liệu** (`storage`). Người duyệt ở đó, cùng cổng với spec |
 | `export` | bản đã duyệt vào repo | **bắt buộc** — xem §5.1 |
-| `publish` | bản chốt ra ngoài | **uỷ quyền** cho adapter ở `storage.publish` (`design.publish.via`): `local` ghi đĩa, `gdrive` đẩy lên Drive. Khối `design` không khai adapter lần hai |
+| `publish` | bản chốt ra ngoài | **uỷ quyền** cho adapter ở `storage.publish` (`design.publish.via`): `local` ghi đĩa, `gdrive` đẩy lên Drive. Khối `design` không khai adapter lần hai. Design vốn đã ở đó (`adapter: storage`) thì chiều này **no-op** |
 
-### 5.1 Worker không bao giờ đọc design từ kho gốc
+`design.adapter: storage` là chiều ngược của `design.publish.via`: nguồn cũng uỷ quyền cho
+adapter của storage (`design.source.via: storage.ingest`). Một dự án giữ cả tài liệu lẫn
+design trên Drive chỉ khai `folder_id` **một lần**, ở `storage`.
 
-Cùng lý do với §3.1, cộng hai lý do riêng: công cụ vẽ là của **harness** nên phiên worker do
-orchestrator spawn không chắc có nó (và token design hết hạn theo giờ), và design phải nằm
-trong **closed file list** của task mới kiểm được worker đã đọc đúng bản.
+### 5.1 Worker đọc design từ repo, không từ kho gốc
+
+Hai lý do, đúng với mọi adapter kể cả khi kho gốc là Drive mà worker vào được:
+
+1. **Bản worker đọc phải là bản đã duyệt**, không phải bản đang có trong kho gốc lúc worker
+   chạy. `sha256` trong `design.yaml` là thứ duy nhất phân biệt hai bản đó.
+2. **Closed file list.** Design worker phải fetch thì không nằm trong danh sách file nào,
+   nên không kiểm được nó đã đọc đúng bản nào, và gate không có gì để so.
+
+Lý do thứ ba chỉ đúng với `claude-artifact`: công cụ vẽ là của **harness**, phiên worker do
+orchestrator spawn không chắc có nó và token design hết hạn theo giờ.
+
+Nên task spec mang **cả hai**: link/id của kho gốc cho người mở xem, và đường dẫn repo cho
+worker đọc. Chỉ đường dẫn repo vào closed file list.
 
 ### 5.2 Thao tác
 
@@ -249,7 +262,8 @@ là một file nên hai phase song song trên một canvas là shared surface, v
 | Adapter | Trạng thái |
 |---|---|
 | `claude-artifact` | **đã có** — `adapters/design/claude-artifact.md`. Artifact type `Design` lưu nội dung thành file đọc được (`project/*.dc.html`), nên `export` chạy bằng `Artifact action: read` + `path` |
-| `local` | **đã có** — người tự đặt file vào thư mục design. Đường degrade |
+| `storage` | **đã có** — `adapters/design/storage.md`. Design nằm trong cây tài liệu (`03_Thiet-ke/`), adapter thật do `storage.ingest` quyết. Không có `create`; `publish` no-op |
+| `local` | **đã có** — người tự đặt file thẳng vào thư mục design trong repo. Đường degrade |
 | `figma` | chưa viết — chỉ `export`, Claude không vẽ trong Figma |
 | `claude-design` | **không viết** — `claude.ai/design` bản độc lập đóng cửa 14/12/2026 |
 

@@ -90,6 +90,7 @@ chúng thành Google Doc, và file vừa đẩy không còn là file vừa hash.
 | Google Sheet | `text/csv` | **chưa kiểm chứng** — probe chỉ chạy trên Doc. Kiểm tính byte-stable trước khi tin |
 | `.md` / `.txt` / `.html` đẩy lên với `disableConversionToGoogleType: true` | bỏ trống | tải về **byte-exact** với bản đẩy lên (`fileSize` khớp độ dài) |
 | `.docx` / `.xlsx` / `.pdf` upload | bỏ trống | hash bytes; `md5Checksum` không có để đối chiếu |
+| `image/png` · `image/jpeg` · `application/pdf` | bỏ trống | **byte-exact**: không phải file native của Google nên không có bước export xen vào. `download_file_content` trả base64 → giải rồi hash. Đây là đường của design khi `design.adapter: storage` |
 
 **Export không bằng nguồn.** Google Doc export `text/markdown` thêm escape và khoảng trắng
 cuối dòng: `# ` → `\# `, `- ` → `\- `, cộng hai space cuối dòng. Nên `diff` của một tài liệu

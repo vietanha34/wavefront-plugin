@@ -76,16 +76,25 @@ branches:
 
 # Noi ve. Worker KHONG doc design tu kho goc -> `export` vao repo la bat buoc.
 design:
-  adapter: local              # claude-artifact | local | figma
+  # claude-artifact = Claude ve  |  storage = design nam trong cay tai lieu
+  # local = nguoi dat thang vao repo  |  figma
+  adapter: local
+  source:                     # CHI khi adapter = storage
+    via: storage.ingest       # KHONG khai adapter o day. gdrive -> tren Drive,
+                              # local -> tren dia. Mot cho chon, mot cho doi.
+    folder: 03_Thiet-ke/      # gdrive: thu muc con duoi folder_id cua storage.ingest
+                              # local: duong dan tren dia (storage.ingest.path la noi
+                              # snapshot ha canh, KHONG phai goc nguon)
   system:
-    artifact: <url artifact type `Design System`>   # mot cai cho ca software
-    path: .wavefront/design/system/
+    artifact: <url artifact type `Design System`>   # CHI khi adapter = claude-artifact
+    path: .wavefront/design/system/   # noi export ha canh. Trong = `export` chua chay
   canvas:
     unit: phase               # phase | epic. Doi sang epic phai ghi DECISION
     path: .wavefront/epics/<CODE>/P<n>/design/
   publish:
     via: storage.publish      # KHONG khai adapter o day. `local` -> ghi dia,
                               # `gdrive` -> day len Drive. Mot cho chon, mot cho doi.
+                              # adapter = storage -> NO-OP, ban chot da o do roi.
     folder: 03_Thiet-ke/      # thu muc con trong cay tai lieu (DOC-TREE §1)
 
 # Be mat code — kernel dung de quyet dinh wave va lan dung chung
