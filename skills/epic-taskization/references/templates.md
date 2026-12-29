@@ -7,9 +7,11 @@ inline by the orchestrator).
 
 Every prompt = COMMON PREAMBLE + one task-specific variant. Write prompts in the language of the input requirements; keep code/commands/paths/identifiers English.
 
-**Harness placeholders.** This file is harness-neutral. `<REPORT COMMAND>`, `<FALLBACK CHANNEL>`, `<SESSION ID>` and `<BROWSER PANEL>` are substituted by the orchestrator from its harness adapter (for AO, see `${CLAUDE_PLUGIN_ROOT}/adapters/orchestrator/ao-runbook.md`). A prompt must never be sent to a worker with a placeholder still in it — that is a dead task.
+**Harness placeholders.** This file is harness-neutral. `<REPORT COMMAND>`, `<FALLBACK CHANNEL>`, `<SESSION ID>` and `<BROWSER PANEL>` are substituted by the orchestrator from the adapter named in `orchestrator.adapter` (read it under `${CLAUDE_PLUGIN_ROOT}/adapters/orchestrator/`). A prompt must never be sent to a worker with a placeholder still in it — that is a dead task.
 
-When the harness has a message size limit, split a long prompt into numbered parts; and when it can garble text mid-flight, tell workers to quote the garbled passage back instead of guessing. Both are declared as capability flags by the orchestrator adapter.
+A `<REPORT COMMAND>` need not be a shell command: on a harness that gives a worker a typed return value, it is the tool that submits that value, and the report's CONTENT below is unchanged. `<BROWSER PANEL>` is `none` on a harness without one, and the worker drops that layer.
+
+Branch on the adapter's **capability flags**, never on its name. When `message_size_limit` is set, split a long prompt into numbered parts; when `message_may_garble` is true, tell workers to quote the garbled passage back instead of guessing. A flag the adapter declares as unverified is treated as the cautious value until it has been measured.
 
 ## 1. Common preamble (all implementation tasks)
 

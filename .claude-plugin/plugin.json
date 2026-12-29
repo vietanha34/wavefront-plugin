@@ -1,7 +1,7 @@
 {
   "name": "wavefront",
   "displayName": "Wavefront",
-  "version": "0.6.0",
+  "version": "0.8.1",
   "description": "Quy trinh phat trien bang AI agents: tu yeu cau tho den code tren dev. Hai command (init, add), kernel tat dinh, adapter cho tracker va storage.",
   "author": {
     "name": "AnhLV"
@@ -30,10 +30,11 @@
     "orchestrator": {
       "type": "string",
       "title": "Orchestrator adapter",
-      "description": "ao | subagent | manual. ao can CLI `ao` co mat.",
+      "description": "ao | t3 | subagent | manual. ao can CLI `ao`; t3 can CLI `t3`, Labs Workflows bat, va python3 + PyYAML.",
       "default": "manual",
       "options": [
         "ao",
+        "t3",
         "subagent",
         "manual"
       ]

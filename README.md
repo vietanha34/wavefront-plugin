@@ -33,7 +33,7 @@ Ba command phụ khép vòng: `/wavefront:brief` (prompt mồi cho orchestrator)
 ## Trên một máy mới — ba bước, không bỏ bước nào
 
 ```bash
-claude plugin marketplace add ~/Documents/workspace/personal-projects/wavefront-plugin
+claude plugin marketplace add vietanha34/wavefront-plugin
 claude plugin install wavefront@anhlv        # scope user, KHONG phai --plugin-dir
 ```
 ```
@@ -80,9 +80,16 @@ L0  docs/ + scripts/   whitepaper · 19 rules · kernel tất định
                       PreToolUse: chặn chrome-devtools MCP khi có agent-browser
 ```
 
-`epic-taskization` không nhắc tên harness nào ở cả ba file của nó. Phần riêng AO nằm trọn
-trong `adapters/orchestrator/ao-runbook.md`, và nó sở hữu hai substitution mà prompt worker
-để trống: `<REPORT COMMAND>` và `<FALLBACK CHANNEL>`.
+`epic-taskization` không nhắc tên harness nào ở cả ba file của nó, và rẽ nhánh theo **cờ
+năng lực** chứ không theo tên adapter. Phần riêng mỗi harness nằm trọn trong adapter của nó
+(`adapters/orchestrator/ao-runbook.md`, `t3.md` + `t3-runbook.md`), và adapter sở hữu bốn
+substitution mà prompt worker để trống: `<REPORT COMMAND>`, `<FALLBACK CHANNEL>`,
+`<SESSION ID>`, `<BROWSER PANEL>`.
+
+Hai adapter đã viết cho cùng port đó khác nhau đủ để thấy port có đúng hay không: ở `ao`,
+báo cáo là **một lệnh shell** worker phải tự gọi, giao theo mẻ và đến muộn; ở `t3`, nó là
+**giá trị trả về có schema** mà engine chặn bước cho tới khi nhận được. Cùng một
+`templates.md`, không sửa một dòng nào của skill.
 
 ## Adapter — bốn port
 
@@ -136,6 +143,7 @@ việc. Một canvas một **phase**; design system một cái cho cả software
 | Adapter | | Giao diện | parallel | worktree | model/task |
 |---|:---:|---|:---:|:---:|:---:|
 | ao — Agent Orchestrator | ✓ | desktop + CLI `ao` | ✓ | ✓ một phiên một worktree | ✓ |
+| t3 — T3 Code | ◐ | desktop + CLI `t3`, workflow `.ts` | ✓ | ✓ một run một worktree | ✓ |
 | manual | ◐ | — | ✗ | ✗ | ✗ |
 | claude-subagents | ○ | Claude Code `Task` | ✓ | ✗ cùng checkout | ✓ |
 
