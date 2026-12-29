@@ -156,6 +156,7 @@ capabilities:
 | Adapter | Trạng thái |
 |---|---|
 | `ao` | **đã có** — cần CLI `ao` trả lời được. Không có thì nói rõ và **dừng sau khi ra plan**, không bịa harness khác. Gate script đi kèm plugin ở `scripts/gate.sh`; để trống `orchestrator.gate_script` thì dùng bản này, chỉ khai đường dẫn tuyệt đối khi dự án có gate riêng. Gate script cần repo trên GitHub và CLI `gh` (đọc head/base PR, fetch `pull/<n>/head`) |
+| `t3` | **một phần** — cần CLI `t3`, Labs → Workflows đã bật, và `python3` + PyYAML; thiếu thì cũng **dừng sau khi ra plan**. Thao tác đi qua workflow, không qua tin nhắn: `collect` là giá trị trả về có schema, nên `<REPORT COMMAND>` không phải lệnh shell. `gate` không dùng `orchestrator.gate_script`. `adapters/orchestrator/t3.md` |
 | `subagent` | chưa viết — chạy trong một phiên, mất cách ly worktree |
 | `manual` | **đã có** — xuất prompt ra file, người tự chạy |
 

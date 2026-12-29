@@ -56,17 +56,70 @@ storage:
     convert: false          # gdrive: true = bien .md thanh Google Doc; `diff` mat kha nang so voi repo
 
 orchestrator:
-  adapter: ao               # ao | subagent | manual
-  project: <ao-project-id>
+  adapter: ao               # ao | t3 | subagent | manual
+  project: <ao-project-id>  # ao: project id. t3: bo trong, duong dan repo di qua payload
   # Gate script. BO TRONG = dung ban di kem plugin (scripts/gate.sh), duong dan do
   # wf-context.sh resolve moi phien — khong gay khi plugin update len version moi.
-  # Chi khai duong dan TUYET DOI khi du an co gate rieng: AO khong expand bien
-  # CLAUDE_PLUGIN_ROOT, nen gia tri o day phai chay duoc nhu-la.
+  # Chi khai duong dan TUYET DOI khi du an co gate rieng: AO va server T3 khong expand
+  # bien CLAUDE_PLUGIN_ROOT, nen gia tri o day phai chay duoc nhu-la.
   gate_script:
-  model_tiers:              # bang tier cua orchestration.md
-    cheap: <full-model-id>
+  # Bang tier. HAI dang doc duoc, chon mot:
+  #   dang CHUOI  (ao dung dang nay)  -> cheap: claude-sonnet-5-5
+  #   dang OBJECT (t3 khai duoc provider + effort) -> nhu duoi
+  # null / bo trong = dung model mac dinh cua harness. Tier la TEN, khong bao gio la slug:
+  # bang task trong spec ghi ten tier, config nay la cho tra ra model that.
+  # Doi model cua mot du an = sua DUNG file nay. Khong hardcode model trong workflow.
+  # Adapter `ao` chi doc `model`, bo qua provider/effort — nen dang object van chay voi ao.
+  model_tiers:              # bang tier cua ao-runbook.md §Model tier per task
+    cheap:   { provider: claudeAgent, model: <slug> }
     default: null
-    strong: null
+    strong:  null
+  # Tier cho buoc review/gate khi adapter anh xa `gate` sang mot buoc model (xem hang `gate`
+  # cua adapter do). Voi adapter `t3`: review cuc bo cua `task` va gate wave cua `epic`:
+  # task tier strong dung `strong`, cheap/default dung `default`; gate wave luon dung `strong`.
+  # Vi du that: ca hai dung { provider: codex, model: gpt-6.1-sol } — gpt-6-astra qua ton.
+  reviewer:
+    default: { provider: codex, model: <slug> }
+    strong:  { provider: codex, model: <slug> }
+  # Luat merge. Doc boi adapter t3; adapter `ao` bo qua khoi nay.
+  # KHONG khai khoi nay = KHONG tu merge gi, moi PR deu hoi owner.
+  merge:
+    auto_bases: []          # nhanh base duoc TU merge vao. Trong = khong nhanh nao.
+                            #   vi du: [dev] — repo quyet, khong phai framework
+    auto_epic_branches: false  # true = nhanh epic (do `epic` tao) va feat/* duoc tu merge
+    # Khop voi MOI truong mang nhan cua work-item envelope: scope, area, acceptance, type, kind.
+    # Luu y `acceptance` da bi BO TIEN TO boi adapter tracker (nhan `ctkt/churn` -> "churn"),
+    # nen pattern "ctkt/*" KHONG khop no — chan theo nhom nghiem thu thi khai ten tran.
+    owner_labels: []        # mang mot trong cac nhan nay -> luon hoi owner
+    owner_spec_markers: ["Merge: owner"]  # spec chua mot trong cac chuoi nay -> luon hoi owner
+    risky_paths:            # PR cham file khop regex nay -> luon hoi owner, du du dieu kien
+      - '^\.github/workflows/'
+      - 'secret'
+  # CHI khi adapter = t3 — xem adapters/orchestrator/t3.md + t3-runbook.md.
+  t3:
+    # Gioi han song song CUA REPO NAY. Pool cua T3 (`T3.within`) dung chung toan server,
+    # nen ten pool phai mang hau to repo: <prefix>-code-<repo> / <prefix>-review-<repo>.
+    # Khong co hau to thi moi project tranh nhau mot pool.
+    # review gom ca gate wave. dispatch tinh cho trong = limit tru so run `task` dang mo
+    # cua repo do, nen no khong khoi run chi de xep hang.
+    pools:
+      code:   { limit: 5 }  # worker viet code
+      review: { limit: 2 }  # buoc review cuc bo + gate wave
+    # Model cho cac buoc re, khai bang TEN TIER (tra qua model_tiers o tren).
+    classify_model: cheap   # buoc classify: issue nay la task hay can taskization
+    pr_writer_model: cheap  # buoc viet title/body PR (khong doc code, chi doc git log + review)
+    # Workflow hoi nguoi qua duong nao.
+    #   tracker = comment @mention owner tren tracker  |  t3 = T3.ask  |  both = ca hai
+    # `t3` = chi hoi qua T3.ask, khong comment len tracker. T3.ask khong tat duoc: no LA cho
+    # quyet dinh. Co nay chi chon co nhac nguoi tren tracker hay khong.
+    ask_channel: both       # tracker | t3 | both
+    # Cong duyet ke hoach truoc khi spawn wave dau.
+    #   ask  = luon hoi nguoi qua T3.ask (tra loi o UI Workflows hoac `t3 workflow signal`)
+    #   auto = tu di tiep CHI KHI so subtask <= auto_below; vuot nguong thi roi ve ask
+    plan_gate: ask          # ask | auto
+    auto_below: 0           # nguong tu duyet, tinh bang so subtask
+    # Spec lint KHONG khai o day: duong dan toi scripts/spec-lint.mjs la cua MAY, khong cua
+    # repo. Khai mot lan trong store cua T3 (`wavefront.spec_lint`) — xem t3-runbook.md §10.
 
 branches:
   main: main

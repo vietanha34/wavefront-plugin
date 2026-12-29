@@ -61,6 +61,17 @@ PHAM VI CUA REPO NAY: ${SCOPE} — board dung chung nhieu repo.
 EOF
 fi
 
+if [ "$ORCH" = "t3" ]; then
+cat <<EOF
+
+THUC THI QUA T3 CODE — workflow, KHONG \`ao send\`. Mot run mot item, \`--key\` = \`task:<ma>:<lan>\`
+(key trung thi run FAIL, nen moi lan chay lai phai co key moi). \`t3 workflow start|show|
+questions|signal|store\` · hoi nguoi qua T3.ask · trang thai doc bang \`t3 workflow show\`,
+khong giu trong ngu canh · run bi \`skip\` an khoi list, xem \`--status skipped\`.
+Luat: adapters/orchestrator/t3.md · adapters/orchestrator/t3-runbook.md
+EOF
+fi
+
 cat <<EOF
 
 LUAT BAT BUOC trong repo nay:

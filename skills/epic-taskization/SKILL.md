@@ -47,6 +47,14 @@ Accepted forms and how to handle each:
 
 Precedence: requirements + Decisions are binding; design is binding for UI but when it conflicts with requirements, requirements win and the spec records the divergence as deliberate. Ambiguity is never guessed: it becomes an Assumption (with alternatives) or a Question.
 
+**Two of these arrive without a human asking for taskization**, when the orchestrator adapter
+supports it: an item whose size was classified as too big for one PR, and an item a worker
+refused to start because the work spans repos or needs splitting (it reports that instead of
+touching anything). Both are ordinary form 6 — the envelope is the same and nothing below
+changes. What must NOT change is the exit: **the plan still waits for a human to approve it**
+before a single subtask is created. An automatic entry into planning is not an automatic exit
+from it, and `backlog → todo` remains the human's gate either way.
+
 **Branch topology (settle BEFORE execution starts):** identify (1) the MAIN branch, (2) the DEV/integration branch — where a finished epic's feature base merges, often `dev`, not main — and (3) each epic's feature base branch. Ask the user whenever this is not explicit; record the answer as a Decision. A finished epic merges to the dev/integration branch unless the user says otherwise, and CI side effects of that branch (e.g. a docker build triggered on push) are called out before pushing.
 
 If the input is not yet a coherent requirements document, suggest the user run `prd-development` (or `doc-coauthoring`) first — do not reinvent that step here.
@@ -169,6 +177,19 @@ Hard rules baked into every prompt:
 ## Review gates (owned by the orchestrator, never delegated)
 
 End of every WAVE: for each PR — rerun its tests yourself (via the gate script the host config names in `orchestrator.gate_script`, which keeps the orchestrator's context small), diff against the contract, check acceptance line by line, check the file list, then merge in the recorded order (later PRs rebase), then run the integration suite ON THE BASE BRANCH after all merges. A red gate goes back to the owning worker with actionable findings; the next wave stays closed until green.
+
+A wave gate must be **at least as strong as the strongest task in the wave**: a gate exists to
+FIND errors, so it never runs on a cheaper tier than the code it checks. When the host config
+declares `orchestrator.reviewer.strong`, the gate uses that; otherwise the strongest tier in
+`orchestrator.model_tiers`. Never downgrade it to save cost — a gate that misses is worse than
+no gate, because it ships a green label.
+
+Read the adapter's own `gate` mapping to learn HOW the gate runs. Most adapters map it to the
+`orchestrator.gate_script` shell script above. An adapter is free to map it to a model step it
+owns instead, in which case that step takes the tier named above — but only when its own `gate`
+row says so. Never infer this from capability flags or from the adapter's name, and never skip
+the script because some other adapter does: the checks, their order, and the "red goes back to
+the owning worker" rule are identical either way.
 
 End of every PHASE: integration-test task (hand-computed numbers, forbidden from touching product code — bugs found go back to the ORIGINAL AUTHOR with the red tests as the acceptance, fix must turn them green WITHOUT editing assertions) + visual/E2E verify task + docs update. The invariants ledger (I1..In — each semantic rule pointing at its pinning test) is appended, never rewritten.
 
